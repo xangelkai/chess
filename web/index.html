@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maia Local</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <header><h1>Maia Local</h1><button id="settings-button" type="button">Settings</button></header>
+    <section class="game" aria-label="Chess game">
+      <div class="board-wrap"><div id="board" aria-label="Chessboard"></div></div>
+      <aside>
+        <h2 id="opponent">Maia</h2>
+        <p id="status" role="status">Loading game…</p>
+        <ol id="moves" aria-label="Move history"></ol>
+        <p id="error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="retry" hidden>Retry Maia move</button>
+          <button id="draw" hidden>Claim draw</button>
+          <button id="new-button" class="primary">New game</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <dialog id="new-dialog">
+    <form id="new-form">
+      <h2>New game</h2>
+      <label for="level">Maia level</label>
+      <select id="level"></select>
+      <label for="color">Play as</label>
+      <select id="color"><option value="white">White</option><option value="black">Black</option></select>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Start game</button></div>
+    </form>
+  </dialog>
+  <dialog id="promotion-dialog">
+    <form method="dialog">
+      <h2>Promote pawn</h2>
+      <div class="actions">
+        <button value="q">Queen</button><button value="r">Rook</button>
+        <button value="b">Bishop</button><button value="n">Knight</button>
+        <button value="">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog">
+    <h2>Maia settings</h2>
+    <p id="version"></p>
+    <label class="checkbox"><input id="auto" type="checkbox"> Check for and install Maia updates at startup</label>
+    <p id="update-status" role="status"></p>
+    <div class="actions"><button id="update">Check for updates</button><button data-close>Close</button></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

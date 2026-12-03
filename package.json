@@ -1,0 +1,27 @@
+{
+  "name": "maia-local",
+  "version": "1.0.0",
+  "description": "Offline chess against Maia",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "check": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xangelkai/chess.git"
+  },
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/xangelkai/chess/issues"
+  },
+  "homepage": "https://github.com/xangelkai/chess#readme",
+  "dependencies": {
+    "@lichess-org/chessground": "10.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "private": true
+}

@@ -1,0 +1,98 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-22.04
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+          - target: macos-x64
+            runner: macos-15-intel
+          - target: macos-arm64
+            runner: macos-15
+          - target: windows-x64
+            runner: windows-2022
+            msvc: amd64
+            extension: .exe
+          - target: windows-arm64
+            runner: windows-11-arm
+            msvc: arm64
+            extension: .exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP: maia-local${{ matrix.extension }}
+      LC0: lc0${{ matrix.extension }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Configure MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc }}
+      - name: Check application
+        run: |
+          npm ci
+          npm run check
+          npm run build
+          go vet ./...
+          go test ./...
+      - name: Set engine paths
+        run: |
+          printf "%s\n" "LC0_SOURCE=$RUNNER_TEMP/lc0-source" "LC0_BUILD=$RUNNER_TEMP/lc0-build" >> "$GITHUB_ENV"
+      - name: Build the CPU engine
+        run: |
+          python -m pip install meson==1.10.2 ninja==1.13.0
+          git clone --depth 1 --branch v0.32.1 --recurse-submodules --shallow-submodules https://github.com/LeelaChessZero/lc0.git "$LC0_SOURCE"
+          bash scripts/build-engine.sh "$LC0_SOURCE" "$LC0_BUILD"
+      - name: Assemble and test the offline bundle
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p dist/maia-local/engine
+          go build -trimpath -o "dist/maia-local/$APP" .
+          cp "$LC0_BUILD/$LC0" "dist/maia-local/engine/$LC0"
+          cp "$LC0_SOURCE/COPYING" dist/maia-local/engine/COPYING
+          cp -R README.md LICENSE THIRD_PARTY.md licenses dist/maia-local/
+          "dist/maia-local/$APP" -fetch-models dist/maia-local/models
+          node scripts/smoke.mjs "dist/maia-local/$APP"
+      - name: Archive the bundle and its source
+        run: |
+          git archive --format=tar.gz --prefix=maia-local-source/ -o dist/maia-local/application-source.tar.gz HEAD
+          COPYFILE_DISABLE=1 tar -czf dist/maia-local/engine/lc0-source.tar.gz --exclude=.git -C "$LC0_SOURCE" .
+          COPYFILE_DISABLE=1 tar -czf "dist/maia-local-${{ matrix.target }}.tar.gz" -C dist maia-local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maia-local-${{ matrix.target }}
+          path: dist/maia-local-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
