@@ -1,0 +1,12 @@
+diff --git a/src/utils/mutex.h b/src/utils/mutex.h
+--- a/src/utils/mutex.h
++++ b/src/utils/mutex.h
+@@ -128,7 +128,7 @@ static inline void SpinloopPause() {
+ #if defined(__x86_64__) || defined(_M_X64)
+   _mm_pause();
+ #elif defined(_MSC_VER)
+-  __asm {}
++  std::atomic_signal_fence(std::memory_order_seq_cst);
+ #else
+   asm volatile("");
+ #endif
