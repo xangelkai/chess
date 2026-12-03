@@ -62,7 +62,7 @@ func (s *server) checkForUpdates() {
 			game := chess.NewGame(chess.UseNotation(notation))
 			return game.MoveStr(move)
 		}
-		set, err := downloadModels(filepath.Join(s.dataDir, "models"), "latest", current, verify)
+		set, err := downloadModels(filepath.Join(s.dataDir, "models"), current, verify)
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		s.updating = false
@@ -257,7 +257,7 @@ func run() error {
 	flag.Parse()
 
 	if *fetch != "" {
-		set, err := downloadModels(*fetch, "tags/"+baseline, "", nil)
+		set, err := downloadModels(*fetch, "", nil)
 		if err != nil {
 			return err
 		}
