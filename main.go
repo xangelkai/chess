@@ -129,6 +129,8 @@ type input struct {
 }
 
 func (s *server) routes(host string) http.Handler {
+	_, port, _ := net.SplitHostPort(host)
+	localhost := net.JoinHostPort("localhost", port)
 	mux := http.NewServeMux()
 	for route, asset := range map[string]string{
 		"/{$}": "web/index.html", "/app.js": "web/dist/app.js", "/app.css": "web/dist/app.css",
@@ -163,7 +165,8 @@ func (s *server) routes(host string) http.Handler {
 		})
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != host || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+host) {
+		origin := r.Header.Get("Origin")
+		if (r.Host != host && r.Host != localhost) || (origin != "" && origin != "http://"+r.Host) {
 			fail(w, http.StatusForbidden, "Use the local URL printed in the terminal.")
 			return
 		}

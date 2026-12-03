@@ -12,7 +12,7 @@ Download the artifact for your OS and CPU from a successful [GitHub Actions buil
 | Linux | x64 and ARM64 | `./maia-local` |
 | Windows | x64 and ARM64 | `.\maia-local.exe` |
 
-Open the URL printed in the terminal, normally `http://127.0.0.1:8765`. Pass `-port 0` to use an automatically selected port. Stop the app with Ctrl+C. CI artifacts are unsigned.
+Open the URL printed in the terminal, normally `http://127.0.0.1:8765` or `http://localhost:8765`. Pass `-port 0` to use an automatically selected port. Stop the app with Ctrl+C. CI artifacts are unsigned.
 
 The app starts with White against Maia 1500. **New game** lets you pick White or Black and a Maia model from 1100 through 1900. The level names identify the ratings used to train the models.
 

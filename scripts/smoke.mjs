@@ -50,6 +50,9 @@ try {
   }
 
   assert.match(await request('/'), /Maia Local/);
+  const localhost = origin.replace('127.0.0.1', 'localhost');
+  const localPage = await fetch(localhost, { signal: AbortSignal.timeout(5_000) });
+  assert.equal(localPage.status, 200);
   assert.match(await request('/app.css'), /cg-wrap/);
   assert.ok((await request('/app.js')).length > 1000);
   const settings = await request('/api/settings');
