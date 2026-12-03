@@ -8,6 +8,7 @@ if [[ "${OS:-}" == Windows_NT ]]; then
   msvc_bin=$(dirname "$(command -v cl.exe)")
   export PATH="$msvc_bin:$PATH"
   if [[ "${VSCMD_ARG_TGT_ARCH:-}" == arm64 ]]; then
+    # Exclude the unused trivial backend, which crashes the ARM64 compiler.
     patch="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patches/lc0-msvc-arm64.patch"
     if ! git -C "$source_dir" apply --reverse --check "$patch" 2>/dev/null; then
       git -C "$source_dir" apply "$patch"
