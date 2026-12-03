@@ -100,7 +100,7 @@ func request(ctx context.Context, client *http.Client, url string) (*http.Respon
 	return response, nil
 }
 
-func downloadModels(root, releasePath, current string) (modelSet, error) {
+func downloadModels(root, releasePath, current string, verify func(context.Context, string) error) (modelSet, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	client := &http.Client{Timeout: 45 * time.Second}
@@ -146,6 +146,11 @@ func downloadModels(root, releasePath, current string) (modelSet, error) {
 		}
 		if err := downloadWeight(ctx, client, metadata.Tag, staging, name, size, digest); err != nil {
 			return modelSet{}, fmt.Errorf("%s: %w", name, err)
+		}
+		if verify != nil {
+			if err := verify(ctx, filepath.Join(staging, name)); err != nil {
+				return modelSet{}, fmt.Errorf("%s failed the Lc0 check: %w", name, err)
+			}
 		}
 	}
 	if err := os.Rename(staging, filepath.Join(root, metadata.Tag)); err != nil {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"errors"
@@ -53,7 +54,15 @@ func (s *server) checkForUpdates() {
 	s.updating = true
 	current := s.models.version
 	go func() {
-		set, err := downloadModels(filepath.Join(s.dataDir, "models"), "latest", current)
+		verify := func(ctx context.Context, path string) error {
+			move, err := s.engine.move(ctx, path, nil)
+			if err != nil {
+				return err
+			}
+			game := chess.NewGame(chess.UseNotation(notation))
+			return game.MoveStr(move)
+		}
+		set, err := downloadModels(filepath.Join(s.dataDir, "models"), "latest", current, verify)
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		s.updating = false
@@ -245,7 +254,7 @@ func run() error {
 	flag.Parse()
 
 	if *fetch != "" {
-		set, err := downloadModels(*fetch, "tags/"+baseline, "")
+		set, err := downloadModels(*fetch, "tags/"+baseline, "", nil)
 		if err != nil {
 			return err
 		}

@@ -18,7 +18,7 @@ The app starts with White against Maia 1500. **New game** lets you pick White or
 
 ## Model updates
 
-The bundled models work offline from first launch. In **Settings**, you can check for an update manually or opt in to checking automatically at startup. A check contacts the official CSSLab GitHub releases API. When a newer compatible Maia v1 model set is available, the app downloads all nine weights and installs them together after validating the files. New games use the update. The current game keeps its model. Failed checks leave the installed set available.
+The bundled models work offline from first launch. In **Settings**, you can check for an update manually or opt in to checking automatically at startup. A check contacts the official CSSLab GitHub releases API. When a newer compatible Maia v1 model set is available, the app downloads all nine weights and installs them together after validating the files and checking that each model can play a legal move. New games use the update. The current game keeps its model. Failed checks leave the installed set available.
 
 Settings and downloaded weights live in the OS user configuration directory under `maia-local`. Use `-data` to specify a different directory.
 
